@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B6B"/>
+      <stop offset="55%" stop-color="#FF9671"/>
+      <stop offset="100%" stop-color="#FFD166"/>
+    </linearGradient>
+    <linearGradient id="poo" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#C98750"/>
+      <stop offset="100%" stop-color="#7E4820"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full square colorful background (iOS/Android mask the corners automatically) -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Subtle decorative glow -->
+  <circle cx="256" cy="270" r="190" fill="#FFFFFF" opacity="0.18"/>
+
+  <!-- Soft floor shadow -->
+  <ellipse cx="256" cy="432" rx="145" ry="26" fill="#C94B38" opacity="0.35"/>
+
+  <!-- Golden Crown -->
+  <path d="M196 146 L212 86 L242 120 L256 74 L270 120 L300 86 L316 146 Z"
+        fill="#FFE066" stroke="#9C6311" stroke-width="11" stroke-linejoin="round"/>
+  <circle cx="212" cy="84" r="9" fill="#FF6B6B" stroke="#9C6311" stroke-width="4"/>
+  <circle cx="256" cy="70" r="11" fill="#4ECDC4" stroke="#9C6311" stroke-width="4"/>
+  <circle cx="300" cy="84" r="9" fill="#845EC2" stroke="#9C6311" stroke-width="4"/>
+
+  <!-- Cute Cartoon Swirl Body -->
+  <path d="M256 142
+           C296 142 328 175 318 212
+           C366 222 396 262 376 306
+           C422 326 422 400 356 416
+           L156 416
+           C90 400 90 326 136 306
+           C116 262 146 222 194 212
+           C184 175 216 142 256 142 Z"
+        fill="url(#poo)" stroke="#4A2715" stroke-width="14" stroke-linejoin="round"/>
+
+  <!-- Glossy highlights -->
+  <path d="M178 264 Q206 238 240 242" stroke="#EAB88C" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.65"/>
+  <ellipse cx="222" cy="182" rx="16" ry="8" fill="#EAB88C" opacity="0.5" transform="rotate(-20 222 182)"/>
+
+  <!-- Big joyful cartoon eyes -->
+  <circle cx="206" cy="306" r="26" fill="#FFFFFF" stroke="#4A2715" stroke-width="6"/>
+  <circle cx="306" cy="306" r="26" fill="#FFFFFF" stroke="#4A2715" stroke-width="6"/>
+  <circle cx="211" cy="306" r="14" fill="#2B160B"/>
+  <circle cx="311" cy="306" r="14" fill="#2B160B"/>
+  <circle cx="217" cy="299" r="5.5" fill="#FFFFFF"/>
+  <circle cx="317" cy="299" r="5.5" fill="#FFFFFF"/>
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="168" cy="338" rx="19" ry="12" fill="#FF8FA3" opacity="0.85"/>
+  <ellipse cx="344" cy="338" rx="19" ry="12" fill="#FF8FA3" opacity="0.85"/>
+
+  <!-- Happy open smile -->
+  <path d="M220 340 Q256 384 292 340 Z" fill="#FF6B6B" stroke="#2B160B" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- Sparkles -->
+  <path d="M98 156 L108 130 L118 156 L144 166 L118 176 L108 202 L98 176 L72 166 Z" fill="#FFF7C2"/>
+  <path d="M402 132 L410 112 L418 132 L438 140 L418 148 L410 168 L402 148 L382 140 Z" fill="#FFF7C2"/>
+  <circle cx="424" cy="222" r="10" fill="#FFF7C2" opacity="0.9"/>
+</svg>
