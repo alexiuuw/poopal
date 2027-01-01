@@ -23,6 +23,7 @@ const MONTH_NAMES = [
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const LS_KEY = "poopal_state_v1";
+const PASSCODE_KEY = "poopal_squad_passcode";
 
 // App State
 const state = {
@@ -93,13 +94,21 @@ function sbUrl(path) {
   return `${base}/rest/v1/${path}`;
 }
 
-function sbHeaders(extra = {}) {
+function getSavedPasscode() {
+  return localStorage.getItem(PASSCODE_KEY) || "";
+}
+
+function sbHeaders(extra = {}, overridePasscode = null) {
   const key = SUPABASE_ANON_KEY.trim();
+  const passcode = overridePasscode !== null ? overridePasscode : getSavedPasscode();
   const headers = {
     apikey: key,
     "Content-Type": "application/json",
     ...extra,
   };
+  if (passcode) {
+    headers["x-client-info"] = `poopal:${passcode}`;
+  }
   // Legacy anon JWT keys expect Authorization: Bearer; newer sb_publishable_ keys only use apikey
   if (key.startsWith("eyJ")) {
     headers.Authorization = `Bearer ${key}`;
@@ -107,10 +116,10 @@ function sbHeaders(extra = {}) {
   return headers;
 }
 
-async function sbFetch(path, options = {}) {
+async function sbFetch(path, options = {}, overridePasscode = null) {
   const res = await fetch(sbUrl(path), {
     ...options,
-    headers: sbHeaders(options.headers || {}),
+    headers: sbHeaders(options.headers || {}, overridePasscode),
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => res.statusText);
@@ -120,8 +129,60 @@ async function sbFetch(path, options = {}) {
   return text ? JSON.parse(text) : null;
 }
 
+async function checkSupabasePasscodeStatus(passcodeToTest = null) {
+  // Calls verify_squad_passcode() if installed in Supabase.
+  // Returns: "not_enabled" (if SQL not run yet), "valid", or "invalid"
+  try {
+    const res = await fetch(sbUrl("rpc/verify_squad_passcode"), {
+      method: "POST",
+      headers: sbHeaders({}, passcodeToTest),
+      body: "{}",
+    });
+    if (res.status === 404) {
+      return "not_enabled";
+    }
+    if (!res.ok) {
+      return "invalid";
+    }
+    const ok = await res.json();
+    return ok === true ? "valid" : "invalid";
+  } catch {
+    return "not_enabled";
+  }
+}
+
+function showPasscodeModal(errorMsg = "") {
+  const modal = $("#modal-passcode");
+  const errEl = $("#passcode-error");
+  if (errorMsg) {
+    errEl.textContent = errorMsg;
+    errEl.classList.remove("hidden");
+  } else {
+    errEl.classList.add("hidden");
+  }
+  modal.classList.remove("hidden");
+  setTimeout(() => $("#passcode-input").focus(), 50);
+}
+
+function hidePasscodeModal() {
+  $("#modal-passcode").classList.add("hidden");
+  $("#passcode-input").value = "";
+  $("#passcode-error").classList.add("hidden");
+}
+
 async function loadState() {
   if (HAS_SUPABASE) {
+    const passStatus = await checkSupabasePasscodeStatus();
+    if (passStatus === "invalid") {
+      state.storageMode = "supabase";
+      updateStorageBadge();
+      showPasscodeModal(getSavedPasscode() ? "Passcode changed or invalid — please re-enter." : "");
+      return;
+    }
+    if (passStatus === "valid") {
+      $("#btn-lock-app").classList.remove("hidden");
+    }
+
     try {
       const [friends, logs] = await Promise.all([
         sbFetch("friends?select=*&order=created_at.asc"),
@@ -1367,6 +1428,39 @@ function renderAll() {
 }
 
 function bindEvents() {
+  // Passcode unlock form
+  $("#passcode-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const entered = $("#passcode-input").value.trim();
+    if (!entered) return;
+    const btn = $("#btn-unlock-passcode");
+    btn.textContent = "Checking...";
+    btn.disabled = true;
+
+    const status = await checkSupabasePasscodeStatus(entered);
+    btn.textContent = "🔓 Unlock PooPal";
+    btn.disabled = false;
+
+    if (status === "valid") {
+      localStorage.setItem(PASSCODE_KEY, entered);
+      hidePasscodeModal();
+      await loadState();
+      renderAll();
+      showToast("🔓 Welcome to the squad!");
+    } else {
+      showPasscodeModal("❌ Wrong passcode — try again!");
+    }
+  });
+
+  // Lock button in footer
+  $("#btn-lock-app").addEventListener("click", () => {
+    localStorage.removeItem(PASSCODE_KEY);
+    state.friends = [];
+    state.logs = [];
+    renderAll();
+    showPasscodeModal();
+  });
+
   // Click storage badge to manually refresh from cloud
   $("#storage-badge").addEventListener("click", async () => {
     if (state.storageMode === "supabase" || state.storageMode === "sqlite") {

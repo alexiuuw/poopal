@@ -271,6 +271,7 @@
           ⬆️ Import Backup
           <input id="input-import" type="file" accept="application/json" hidden />
         </label>
+        <button id="btn-lock-app" type="button" class="btn-ghost hidden">🔒 Lock Squad</button>
         <button id="btn-clear-all" type="button" class="btn-ghost btn-danger-text">🗑️ Reset Data</button>
       </div>
       <p class="footer-note">PooPal — Made for colorful tracking with friends</p>
@@ -316,6 +317,22 @@
         <span id="wrapped-counter" class="wrapped-counter">1 / 6</span>
         <button id="btn-wrapped-next" type="button" class="btn-wrapped-nav">Next →</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SQUAD PASSCODE GATE -->
+  <div id="modal-passcode" class="modal-backdrop passcode-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
+    <div class="modal-card passcode-card">
+      <div class="passcode-icon">🔐</div>
+      <h2 id="passcode-title">Squad Passcode</h2>
+      <p class="muted">Enter your friend group's secret passcode to unlock PooPal.</p>
+      <form id="passcode-form" class="modal-form" style="margin-top:14px;">
+        <input id="passcode-input" type="password" class="input-field passcode-input" placeholder="Enter secret passcode..." autocomplete="current-password" required />
+        <div id="passcode-error" class="passcode-error hidden"></div>
+        <button type="submit" id="btn-unlock-passcode" class="btn-primary" style="width:100%;">
+          🔓 Unlock PooPal
+        </button>
+      </form>
     </div>
   </div>
 

@@ -1514,6 +1514,46 @@ h1, h2, h3, h4, .brand-title, .btn-primary, .nav-tab {
   opacity: 0.9;
 }
 
+/* Passcode Gate */
+.passcode-backdrop {
+  background: rgba(34, 22, 46, 0.82);
+  backdrop-filter: blur(14px);
+  z-index: 150;
+}
+
+.passcode-card {
+  max-width: 390px;
+  text-align: center;
+  padding: 32px 26px;
+}
+
+.passcode-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 12px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #FF6B6B, #FFD166);
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  box-shadow: 0 10px 22px rgba(255, 107, 107, 0.32);
+}
+
+.passcode-input {
+  text-align: center;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+
+.passcode-error {
+  color: #D63031;
+  font-size: 0.86rem;
+  font-weight: 800;
+  background: #FFECEC;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+
 /* Toast */
 .toast {
   position: fixed;
