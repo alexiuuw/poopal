@@ -39,7 +39,8 @@ const state = {
   period: "year", // "year" | "month"
   selectedYear: new Date().getFullYear(),
   selectedMonth: new Date().getMonth(), // 0-11
-  // Add friend modal state
+  // Add / Edit friend modal state
+  editingFriendId: null,
   newFriendEmoji: FRIEND_EMOJIS[1],
   newFriendColor: FRIEND_COLORS[1],
   // Wrapped story state
@@ -250,6 +251,58 @@ async function createFriend({ name, emoji, color }) {
   state.friends.push(friend);
   saveLocalState();
   return friend;
+}
+
+async function updateFriend(id, { name, emoji, color }) {
+  const clean = {
+    name: name.slice(0, 40),
+    emoji: emoji.slice(0, 8),
+    color: color.slice(0, 20),
+  };
+  if (state.storageMode === "supabase") {
+    const [updated] = await sbFetch(`friends?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify(clean),
+    });
+    state.friends = state.friends.map((f) => (f.id === id ? updated : f));
+    return updated;
+  }
+  if (state.storageMode === "sqlite") {
+    const res = await fetch(`/api/friends/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(clean),
+    });
+    if (!res.ok) throw new Error("Failed to update friend");
+    const { friend } = await res.json();
+    state.friends = state.friends.map((f) => (f.id === id ? friend : f));
+    return friend;
+  }
+  state.friends = state.friends.map((f) => (f.id === id ? { ...f, ...clean } : f));
+  saveLocalState();
+  return state.friends.find((f) => f.id === id);
+}
+
+async function deleteFriendById(id) {
+  if (state.friends.length <= 1) {
+    showToast("You need at least one profile!");
+    return false;
+  }
+  if (state.storageMode === "supabase") {
+    await sbFetch(`friends?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
+  } else if (state.storageMode === "sqlite") {
+    const res = await fetch(`/api/friends/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (!res.ok) throw new Error("Failed to delete friend");
+  }
+  state.friends = state.friends.filter((f) => f.id !== id);
+  state.logs = state.logs.filter((l) => l.friend_id !== id);
+  if (state.activeFriendId === id) {
+    state.activeFriendId = state.friends[0].id;
+    localStorage.setItem("poopal_active_friend", state.activeFriendId);
+  }
+  if (state.storageMode === "local") saveLocalState();
+  return true;
 }
 
 async function createLog(logData) {
@@ -1429,30 +1482,80 @@ function bindEvents() {
     }
   });
 
-  // Add Friend modal
+  // Add / Edit Friend modal
   const closeFriendModal = () => $("#modal-friend").classList.add("hidden");
+
   $("#btn-open-add-friend").addEventListener("click", () => {
+    state.editingFriendId = null;
+    state.newFriendEmoji = FRIEND_EMOJIS[state.friends.length % FRIEND_EMOJIS.length];
+    state.newFriendColor = FRIEND_COLORS[state.friends.length % FRIEND_COLORS.length];
+    $("#modal-friend-title").textContent = "Add a Friend 👯";
+    $("#btn-save-friend").textContent = "Add Friend";
+    $("#btn-delete-friend").classList.add("hidden");
     renderFriendModalPickers();
     $("#friend-name-input").value = "";
     $("#modal-friend").classList.remove("hidden");
     $("#friend-name-input").focus();
   });
+
+  $("#btn-open-edit-friend").addEventListener("click", () => {
+    const active = getActiveFriend();
+    if (!active) return;
+    state.editingFriendId = active.id;
+    state.newFriendEmoji = active.emoji;
+    state.newFriendColor = active.color;
+    $("#modal-friend-title").textContent = `Edit Profile ✏️`;
+    $("#btn-save-friend").textContent = "Save Changes";
+    $("#btn-delete-friend").classList.toggle("hidden", state.friends.length <= 1);
+    renderFriendModalPickers();
+    $("#friend-name-input").value = active.name;
+    $("#modal-friend").classList.remove("hidden");
+    $("#friend-name-input").focus();
+  });
+
+  $("#btn-delete-friend").addEventListener("click", async () => {
+    const target = state.friends.find((f) => f.id === state.editingFriendId);
+    if (!target) return;
+    const ok = confirm(
+      `Delete "${target.name}" and all of their logged poos? This cannot be undone.`
+    );
+    if (!ok) return;
+    const deleted = await deleteFriendById(target.id);
+    if (deleted) {
+      closeFriendModal();
+      renderAll();
+      showToast(`🗑️ Deleted ${target.name}`);
+    }
+  });
+
   $("#btn-close-friend-modal").addEventListener("click", closeFriendModal);
   $("#btn-cancel-friend").addEventListener("click", closeFriendModal);
   $("#friend-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("#friend-name-input").value.trim();
     if (!name) return;
-    const friend = await createFriend({
-      name,
-      emoji: state.newFriendEmoji,
-      color: state.newFriendColor,
-    });
-    state.activeFriendId = friend.id;
-    localStorage.setItem("poopal_active_friend", friend.id);
-    closeFriendModal();
-    renderAll();
-    showToast(`👯 Welcome to the squad, ${friend.emoji} ${friend.name}!`);
+
+    if (state.editingFriendId) {
+      const updated = await updateFriend(state.editingFriendId, {
+        name,
+        emoji: state.newFriendEmoji,
+        color: state.newFriendColor,
+      });
+      closeFriendModal();
+      renderAll();
+      showToast(`✨ Updated ${updated.emoji} ${updated.name}!`);
+    } else {
+      const friend = await createFriend({
+        name,
+        emoji: state.newFriendEmoji,
+        color: state.newFriendColor,
+      });
+      state.activeFriendId = friend.id;
+      localStorage.setItem("poopal_active_friend", friend.id);
+      closeFriendModal();
+      renderAll();
+      showToast(`👯 Welcome to the squad, ${friend.emoji} ${friend.name}!`);
+    }
   });
 
   // History filters

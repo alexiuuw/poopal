@@ -1356,6 +1356,35 @@ h1, h2, h3, h4, .brand-title, .btn-primary, .nav-tab {
   margin-top: 8px;
 }
 
+.modal-actions-split {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.modal-actions-right {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.btn-danger-soft {
+  border: 2px solid #FFD4D4;
+  background: #FFECEC;
+  color: #D63031;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-danger-soft:hover {
+  background: #FFD4D4;
+}
+
 /* Wrapped Story Modal */
 .wrapped-modal {
   width: 100%;
