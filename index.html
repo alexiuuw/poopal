@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PooPal — Colorful Poo Tracker & Year Wrapped</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">👑</span>
+        <div>
+          <h1 class="brand-title">PooPal</h1>
+          <p class="brand-sub">Track &amp; Wrap with Friends</p>
+        </div>
+      </div>
+
+      <div class="friend-bar">
+        <div id="friend-chips" class="friend-chips" role="group" aria-label="Select active friend"></div>
+        <button id="btn-open-add-friend" class="btn-pill btn-add-friend" type="button" title="Add a friend">
+          <span>+ Friend</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-tab active" data-tab="log" type="button">
+        <span class="tab-icon">✨</span> Log a Poo
+      </button>
+      <button class="nav-tab" data-tab="overview" type="button">
+        <span class="tab-icon">📊</span> Overview &amp; Wrapped
+      </button>
+      <button class="nav-tab" data-tab="history" type="button">
+        <span class="tab-icon">📜</span> History
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: LOG A POO -->
+    <section id="tab-log" class="tab-panel active">
+      <div class="card hero-log-card">
+        <div class="card-header-row">
+          <div>
+            <h2>How was your visit, <span id="active-friend-name" class="highlight-name">Me</span>?</h2>
+            <p class="muted">Tap the cartoon buddy, rate it, and log where &amp; when.</p>
+          </div>
+          <div id="storage-badge" class="storage-badge" title="Storage mode">💾 Syncing...</div>
+        </div>
+
+        <form id="poo-form" class="poo-form">
+          <!-- 1. Consistency Picker -->
+          <div class="form-section">
+            <label class="section-label">
+              <span class="step-num">1</span> Pick the Consistency
+            </label>
+            <div id="consistency-grid" class="consistency-grid" role="radiogroup" aria-label="Poo consistency"></div>
+          </div>
+
+          <!-- 2. Rating Picker -->
+          <div class="form-section">
+            <label class="section-label">
+              <span class="step-num">2</span> Rate the Experience
+            </label>
+            <div class="rating-box">
+              <div id="rating-stars" class="rating-stars" role="radiogroup" aria-label="Rating from 1 to 5"></div>
+              <div id="rating-caption" class="rating-caption">😄 4/5 — Great Relief</div>
+            </div>
+          </div>
+
+          <!-- 3. When & Where -->
+          <div class="form-grid-2">
+            <div class="form-section">
+              <label class="section-label" for="input-datetime">
+                <span class="step-num">3</span> When?
+              </label>
+              <div class="datetime-row">
+                <input id="input-datetime" type="datetime-local" class="input-field" required />
+                <button id="btn-now" type="button" class="btn-soft">Now</button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <label class="section-label" for="input-location">
+                <span class="step-num">4</span> Where?
+              </label>
+              <div class="location-input-row">
+                <input id="input-location" type="text" class="input-field" placeholder="e.g. Home, Office, Cafe..." value="Home" required />
+                <button id="btn-geo" type="button" class="btn-geo" title="Detect my location automatically">
+                  <span id="geo-icon">📍</span> <span id="geo-text">Auto</span>
+                </button>
+              </div>
+              <div id="geo-status" class="geo-status"></div>
+              <div id="location-presets" class="preset-chips"></div>
+            </div>
+          </div>
+
+          <!-- 4. Optional Note -->
+          <div class="form-section">
+            <label class="section-label" for="input-note">
+              <span class="step-num">5</span> Quick Note <span class="optional-tag">(optional)</span>
+            </label>
+            <input id="input-note" type="text" class="input-field" placeholder="Post-coffee speedrun, spicy tacos, reading a book..." maxlength="200" />
+            <div class="quick-notes">
+              <button type="button" class="chip-mini" data-note="After coffee ☕">☕ After coffee</button>
+              <button type="button" class="chip-mini" data-note="Spicy food 🌶️">🌶️ Spicy food</button>
+              <button type="button" class="chip-mini" data-note="Speedrun ⚡">⚡ Speedrun</button>
+              <button type="button" class="chip-mini" data-note="Peaceful scroll 📱">📱 Peaceful scroll</button>
+              <button type="button" class="chip-mini" data-note="Emergency 🚨">🚨 Emergency</button>
+            </div>
+          </div>
+
+          <div class="submit-row">
+            <button type="submit" class="btn-primary btn-log-submit">
+              <span>🎉 Log This Poo!</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Quick Mini Preview of Today / This Month -->
+      <div id="quick-stats-strip" class="quick-stats-strip"></div>
+    </section>
+
+    <!-- TAB 2: OVERVIEW & WRAPPED -->
+    <section id="tab-overview" class="tab-panel">
+      <!-- Filter Controls -->
+      <div class="card filter-bar-card">
+        <div class="filter-bar">
+          <div class="filter-group">
+            <div class="segmented" id="scope-toggle">
+              <button type="button" class="seg-btn active" data-scope="me">My Stats</button>
+              <button type="button" class="seg-btn" data-scope="all">All Friends</button>
+            </div>
+            <div class="segmented" id="period-toggle">
+              <button type="button" class="seg-btn active" data-period="year">Year Overview</button>
+              <button type="button" class="seg-btn" data-period="month">Month Overview</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <select id="select-year" class="select-field" aria-label="Select year"></select>
+            <select id="select-month" class="select-field hidden" aria-label="Select month"></select>
+            <button id="btn-launch-wrapped" type="button" class="btn-wrapped">
+              ✨ Open Wrapped Story
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="overview-empty" class="card empty-state hidden">
+        <div class="empty-emoji">🧻</div>
+        <h3>No poos logged for this period yet!</h3>
+        <p class="muted">Log your first visit or load sample year data to preview all the colorful charts &amp; Year Wrapped highlights.</p>
+        <div class="empty-actions">
+          <button id="btn-empty-log" type="button" class="btn-primary">Log a Poo</button>
+          <button id="btn-empty-demo" type="button" class="btn-soft">🎲 Load Sample Year Data</button>
+        </div>
+      </div>
+
+      <!-- Main Analytics Content -->
+      <div id="overview-content">
+        <!-- Hero KPI Cards -->
+        <div id="kpi-grid" class="kpi-grid"></div>
+
+        <!-- Superlatives: Top Month, Worst Month, Best Month, Top Day, Best Day, Favorite Spot -->
+        <div id="highlights-grid" class="highlights-grid"></div>
+
+        <!-- Primary Chart: Monthly (in Year view) or Daily (in Month view) -->
+        <div class="card chart-card">
+          <div class="card-header-row">
+            <div>
+              <h3 id="primary-chart-title">📅 Poos by Month</h3>
+              <p id="primary-chart-sub" class="muted">Count &amp; average rating across the year</p>
+            </div>
+            <div id="primary-chart-legend" class="chart-legend"></div>
+          </div>
+          <div id="primary-chart" class="chart-container"></div>
+        </div>
+
+        <!-- 2-Column Charts: Locations + Consistency -->
+        <div class="charts-grid-2">
+          <div class="card chart-card">
+            <h3>📍 Where You Went</h3>
+            <p class="muted">Most frequent thrones &amp; average rating</p>
+            <div id="locations-chart" class="chart-container"></div>
+          </div>
+
+          <div class="card chart-card">
+            <h3>🎨 Consistency Breakdown</h3>
+            <p class="muted">Your cartoon stool squad distribution</p>
+            <div id="consistency-chart" class="chart-container"></div>
+          </div>
+        </div>
+
+        <!-- 2-Column Charts: Day of Week + Time of Day -->
+        <div class="charts-grid-2">
+          <div class="card chart-card">
+            <h3>📆 Favorite Days of the Week</h3>
+            <p class="muted">When nature calls the loudest</p>
+            <div id="weekday-chart" class="chart-container"></div>
+          </div>
+
+          <div class="card chart-card">
+            <h3>⏰ Peak Poo Hours</h3>
+            <p class="muted">Morning coffee rush vs. evening chill</p>
+            <div id="hour-chart" class="chart-container"></div>
+          </div>
+        </div>
+
+        <!-- Squad Leaderboard (shown when 2+ friends exist) -->
+        <div id="squad-card" class="card chart-card hidden">
+          <div class="card-header-row">
+            <div>
+              <h3>🏆 Friend Squad Leaderboard</h3>
+              <p class="muted">Who ruled the throne in this period?</p>
+            </div>
+          </div>
+          <div id="squad-leaderboard" class="squad-leaderboard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-header-row history-header">
+          <div>
+            <h3>📜 Poo Log History</h3>
+            <p class="muted">Browse or remove past entries</p>
+          </div>
+          <div class="history-filters">
+            <select id="history-filter-friend" class="select-field" aria-label="Filter by friend"></select>
+            <input id="history-search" type="search" class="input-field input-search" placeholder="Search place or note..." />
+          </div>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- Utility Footer -->
+    <footer class="app-footer">
+      <div class="footer-actions">
+        <button id="btn-load-demo" type="button" class="btn-ghost">🎲 Load Sample Year</button>
+        <button id="btn-export" type="button" class="btn-ghost">⬇️ Export Backup</button>
+        <label class="btn-ghost file-label">
+          ⬆️ Import Backup
+          <input id="input-import" type="file" accept="application/json" hidden />
+        </label>
+        <button id="btn-clear-all" type="button" class="btn-ghost btn-danger-text">🗑️ Reset Data</button>
+      </div>
+      <p class="footer-note">PooPal — Made for colorful tracking with friends</p>
+    </footer>
+  </main>
+
+  <!-- MODAL: ADD FRIEND -->
+  <div id="modal-friend" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-friend-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-friend-title">Add a Friend 👯</h3>
+        <button id="btn-close-friend-modal" class="btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="friend-form" class="modal-form">
+        <label class="field-label" for="friend-name-input">Friend's Name</label>
+        <input id="friend-name-input" type="text" class="input-field" placeholder="e.g. Alex, Sam, Maya..." required maxlength="30" />
+
+        <label class="field-label">Pick an Avatar</label>
+        <div id="friend-emoji-picker" class="picker-row"></div>
+
+        <label class="field-label">Pick a Color</label>
+        <div id="friend-color-picker" class="picker-row"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-friend" class="btn-soft">Cancel</button>
+          <button type="submit" class="btn-primary">Add Friend</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: YEAR WRAPPED STORY -->
+  <div id="modal-wrapped" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Poo Wrapped Story">
+    <div class="wrapped-modal">
+      <button id="btn-close-wrapped" class="wrapped-close" type="button" aria-label="Close Wrapped">✕</button>
+      <div id="wrapped-progress" class="wrapped-progress"></div>
+      <div id="wrapped-slide" class="wrapped-slide"></div>
+      <div class="wrapped-controls">
+        <button id="btn-wrapped-prev" type="button" class="btn-wrapped-nav">← Back</button>
+        <span id="wrapped-counter" class="wrapped-counter">1 / 6</span>
+        <button id="btn-wrapped-next" type="button" class="btn-wrapped-nav">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
